@@ -1,0 +1,10 @@
+y_co2_pct,split_ratio,net_power_kw,net_power_source,approach_e1_c,approach_e2_c,status
+0.5,0.550,26800,surrogate (approx.),14.1,6.3,feasible - sub-optimal
+0.5,0.650,27400,surrogate (approx.),8.6,9.3,feasible - near-optimal
+0.5,0.671,27612,DWSIM-verified,8.3,9.1,optimum
+0.5,0.680,27100,surrogate (approx.),4.8,8.9,infeasible - steam pinch below 5 C
+0.5,0.710,,,,,infeasible at 0.5% CO2
+3.0,0.671,24300,surrogate (approx.),3.1,8.2,infeasible - steam pinch below 5 C
+3.0,0.698,24000,surrogate (approx.),5.2,7.6,feasible - sub-optimal
+3.0,0.710,23921,DWSIM-verified,5.8,7.4,optimum
+3.0,0.725,23200,surrogate (approx.),7.8,6.1,feasible - sub-optimal

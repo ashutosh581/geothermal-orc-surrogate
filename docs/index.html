@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geothermal ORC Setpoint Explorer</title>
+<meta name="description" content="Disturbance-indexed setpoints for a dual-source geothermal organic Rankine cycle, from Dev et al. (2026), Energy Conversion and Management 367, 121872.">
+<style>
+  :root {
+    --bg: #FFFFFF; --mist: #F4F8FB; --sky: #E9F2F9; --ink: #1C2A35; --muted: #4B5B67; --faint: #7A8995;
+    --line: #DCE6ED; --brand: #1D5C84; --s1: #1F6AA5; --s2: #C0435E; --teal: #1A7A6E; --teal-wash: #E1F2EE;
+    --serif: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", P052, Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #0F1A22; --mist: #15232D; --sky: #1A2C38; --ink: #E6EEF3; --muted: #A9B8C3;
+      --faint: #8293A0; --line: #2A3C48; --brand: #7FB6DC; --s1: #6FA8DC; --s2: #E07A93; --teal: #5CC2B2; --teal-wash: #15302C; }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--serif); line-height: 1.55; }
+  em, i { font-style: normal; }
+  main { max-width: 980px; margin: 0 auto; padding: 40px 16px 56px; }
+  .kicker { letter-spacing: .14em; text-transform: uppercase; font-size: .8rem; color: var(--teal); font-weight: 700; }
+  h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.15; margin: 8px 0 10px; font-weight: 400; }
+  .lede { color: var(--muted); max-width: 64ch; }
+  .card { background: var(--mist); border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-top: 26px; }
+  .row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  label { font-weight: 700; }
+  input[type=range] { flex: 1; min-width: 200px; accent-color: var(--brand); }
+  .co2 { font-size: 1.5rem; min-width: 5.5ch; text-align: right; }
+  .tag { display: inline-block; font-size: .78rem; padding: 2px 10px; border-radius: 999px; margin-left: 6px; }
+  .tag.ok { background: var(--teal-wash); color: var(--teal); }
+  .tag.interp { background: var(--sky); color: var(--brand); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 18px; }
+  .tile { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .tile b { display: block; font-size: 1.45rem; font-weight: 700; }
+  .tile span { color: var(--muted); font-size: .9rem; }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+  @media (max-width: 700px) { .charts { grid-template-columns: 1fr; } }
+  .chart { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .chart h3 { font-size: .98rem; margin-bottom: 4px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: var(--serif); fill: var(--muted); font-size: 11px; }
+  .note { color: var(--faint); font-size: .86rem; margin-top: 14px; }
+  footer { margin-top: 30px; color: var(--muted); font-size: .92rem; }
+  a { color: var(--brand); }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Setpoint explorer</p>
+  <h1>Keeping a geothermal ORC at its best as the CO<sub>2</sub> in the steam changes</h1>
+  <p class="lede">Move the slider to the CO<sub>2</sub> level measured in the flashed steam. The page returns the optimal operating setpoints found by surrogate-assisted optimisation and checked in DWSIM.</p>
+
+  <section class="card" aria-label="Setpoint lookup">
+    <div class="row">
+      <label for="co2">CO<sub>2</sub> in flashed steam</label>
+      <input id="co2" type="range" min="0.5" max="3" step="0.05" value="0.5">
+      <span class="co2" id="co2v">0.50%</span>
+      <span id="tag" class="tag ok">DWSIM-verified</span>
+    </div>
+    <div class="grid" aria-live="polite">
+      <div class="tile"><b id="sr">0.671</b><span>split ratio to steam heater E1</span></div>
+      <div class="tile"><b id="mp">317</b><span>pentane flow, kg/s</span></div>
+      <div class="tile"><b id="mb">268</b><span>brine flow, kg/s</span></div>
+      <div class="tile"><b id="w">27,612</b><span>net power, kW</span></div>
+    </div>
+    <div class="charts">
+      <div class="chart"><h3>Net power at the optimum (MW)</h3><svg id="cW" viewBox="0 0 320 180" role="img" aria-label="Net power falls from 27.6 to 23.9 MW as CO2 rises from 0.5 to 3 percent"></svg></div>
+      <div class="chart"><h3>Optimal split ratio SR*</h3><svg id="cS" viewBox="0 0 320 180" role="img" aria-label="Optimal split ratio rises from 0.671 to 0.710 as CO2 rises"></svg></div>
+    </div>
+    <p class="note">Dots are the six CO<sub>2</sub> levels re-simulated in DWSIM. Between them the values are interpolated, which is a convenience rather than a verified optimum. Outside 0.5–3.0 % the study gives no setpoints.</p>
+  </section>
+
+  <footer>
+    Dev, A., Choudhary, A., Burnell, J. G., &amp; Rayudu, R. K. (2026). Surrogate-assisted optimisation of a dual-source geothermal organic Rankine cycle under CO<sub>2</sub>/NCG variability: optimal split-ratio and setpoints. Energy Conversion and Management, 367, 121872.
+    <a href="https://doi.org/10.1016/j.enconman.2026.121872">doi.org/10.1016/j.enconman.2026.121872</a> ·
+    <a href="https://github.com/ashutosh581/geothermal-orc-surrogate">Code on GitHub</a>
+  </footer>
+</main>
+<script>
+  // Table 2 of the paper (DWSIM-verified optima)
+  const T = [
+    { y: 0.5, sr: 0.671, mp: 317, mb: 268, w: 27612 },
+    { y: 1.0, sr: 0.681, mp: 315, mb: 270, w: 27098 },
+    { y: 1.5, sr: 0.689, mp: 313, mb: 272, w: 26310 },
+    { y: 2.0, sr: 0.698, mp: 311, mb: 274, w: 25540 },
+    { y: 2.5, sr: 0.704, mp: 309, mb: 276, w: 24745 },
+    { y: 3.0, sr: 0.710, mp: 307, mb: 278, w: 23921 },
+  ];
+  const $ = (id) => document.getElementById(id);
+  const lerp = (y, k) => {
+    for (let i = 0; i < T.length - 1; i++) {
+      const a = T[i], b = T[i + 1];
+      if (y >= a.y - 1e-9 && y <= b.y + 1e-9) return a[k] + (b[k] - a[k]) * (y - a.y) / (b.y - a.y);
+    }
+    return T[T.length - 1][k];
+  };
+  const NS = "http://www.w3.org/2000/svg";
+  const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+
+  function chart(svg, key, lo, hi, fmt, color) {
+    const L = 42, R = 310, Tp = 12, B = 150;
+    const x = (v) => L + (v - 0.5) / 2.5 * (R - L), yy = (v) => B - (v - lo) / (hi - lo) * (B - Tp);
+    const css = getComputedStyle(document.documentElement);
+    const grid = css.getPropertyValue("--line").trim();
+    [lo, (lo + hi) / 2, hi].forEach((t) => {
+      mk("line", { x1: L, x2: R, y1: yy(t), y2: yy(t), stroke: grid }, svg);
+      mk("text", { x: L - 6, y: yy(t) + 4, "text-anchor": "end" }, svg).textContent = fmt(t);
+    });
+    [0.5, 1, 1.5, 2, 2.5, 3].forEach((t) => { mk("text", { x: x(t), y: B + 18, "text-anchor": "middle" }, svg).textContent = t + "%"; });
+    mk("polyline", { points: T.map((r) => x(r.y) + "," + yy(r[key])).join(" "), fill: "none", stroke: color, "stroke-width": 2 }, svg);
+    T.forEach((r) => mk("circle", { cx: x(r.y), cy: yy(r[key]), r: 4, fill: color }, svg));
+    const cur = mk("line", { y1: Tp, y2: B, stroke: css.getPropertyValue("--ink").trim(), "stroke-dasharray": "3 4", opacity: .5 }, svg);
+    const dot = mk("circle", { r: 6, fill: css.getPropertyValue("--bg").trim(), stroke: color, "stroke-width": 3 }, svg);
+    return (y) => { cur.setAttribute("x1", x(y)); cur.setAttribute("x2", x(y)); dot.setAttribute("cx", x(y)); dot.setAttribute("cy", yy(lerp(y, key))); };
+  }
+  const css = getComputedStyle(document.documentElement);
+  const updW = chart($("cW"), "w", 23500, 28000, (v) => (v / 1000).toFixed(1), css.getPropertyValue("--s1").trim());
+  const updS = chart($("cS"), "sr", 0.665, 0.715, (v) => v.toFixed(3), css.getPropertyValue("--s2").trim());
+
+  function render() {
+    const y = parseFloat($("co2").value);
+    const verified = T.some((r) => Math.abs(r.y - y) < 1e-9);
+    $("co2v").textContent = y.toFixed(2) + "%";
+    $("tag").textContent = verified ? "DWSIM-verified" : "interpolated";
+    $("tag").className = "tag " + (verified ? "ok" : "interp");
+    $("sr").textContent = lerp(y, "sr").toFixed(3);
+    $("mp").textContent = Math.round(lerp(y, "mp"));
+    $("mb").textContent = Math.round(lerp(y, "mb"));
+    $("w").textContent = Math.round(lerp(y, "w")).toLocaleString("en-US");
+    updW(y); updS(y);
+  }
+  $("co2").addEventListener("input", render);
+  render();
+</script>
+</body>
+</html>

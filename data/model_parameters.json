@@ -1,0 +1,56 @@
+{
+  "_source": "Dev et al. (2026), Energy Conversion and Management 367, 121872, Appendix Table A1",
+  "decision_variables": {
+    "pentane_flow_kg_s": {"min": 250, "max": 350, "unit": "kg/s"},
+    "brine_flow_kg_s": {"min": 200, "max": 280, "unit": "kg/s"},
+    "split_ratio": {"min": 0.40, "max": 0.80, "unit": "-",
+                    "note": "fraction of pentane sent to the steam-side heater E1; the rest goes to the brine-side heater E2"}
+  },
+  "disturbance": {
+    "y_co2_scenarios_pct_mol": [0.5, 1.0, 1.5, 2.0, 2.5, 3.0],
+    "beta_central_per_mol_pct": 0.028,
+    "beta_literature_range_per_mol_pct": [0.026, 0.032],
+    "beta_sensitivity_per_mol_pct": 0.050,
+    "implementation": "U_E1,eff = U_E1,nom * (1 - beta * y_CO2[mol%]) applied before each DWSIM run; DWSIM's Peng-Robinson VLE flash resolves the saturation depression itself",
+    "applies_to": "E1 steam-side stream only; CO2 does not enter the ORC working-fluid loop"
+  },
+  "constraints": {
+    "approach_e1_min_c": 5.0,
+    "approach_e2_min_c": 5.0,
+    "reinjection_temp_min_c": 90.2,
+    "penalty_coefficient_kw": 1.0e7,
+    "penalty_form": "R * max(0, g(x))^2"
+  },
+  "process_model": {
+    "simulator": "DWSIM (steady state), Automation API driven from Python",
+    "property_package": "Peng-Robinson EOS",
+    "working_fluid": "n-pentane (T_crit 196.6 C, P_crit 33.7 bar)",
+    "separator_pressure_bar": 5.00,
+    "turbine": {"isentropic_efficiency_pct": 78, "outlet_pressure_bar": 1.26, "speed_rpm": 1500},
+    "condenser": {"outlet_vapour_fraction": 0, "pressure_drop_bar": 0, "thermal_efficiency_pct": 95},
+    "pump": {"isentropic_efficiency_pct": 95},
+    "e1_steam_heater": {"configuration": "counter-current", "u_nominal_w_m2k": 873.26, "area_m2": 2328,
+                         "cold_side_pressure_drop_bar": 0.3, "hot_side_pressure_drop_bar": 0.9},
+    "e2_brine_evaporator": {"configuration": "counter-current", "u_nominal_w_m2k": 731.782, "area_m2": 7694.28,
+                             "cold_side_pressure_drop_bar": 2.1, "hot_side_pressure_drop_bar": 0.5,
+                             "cold_outlet_temp_setpoint_c": 165}
+  },
+  "pches": {
+    "de_variant": "DE/best/1/bin",
+    "population_size": 60,
+    "scaling_factor_range": [0.5, 0.9],
+    "crossover_rate": 0.7,
+    "max_generations": 100,
+    "primary_seed": 42,
+    "repeatability_seeds": [42, 123, 7, 256, 999],
+    "gaussian_seeding_alpha": 1.2,
+    "powell_trigger": "DE stagnation (improvement below epsilon for k generations); epsilon and k are not reported in the paper",
+    "lhs_training_samples": 5000,
+    "held_out_test_fraction": 0.2,
+    "surrogate_retraining_rounds_K": 0
+  },
+  "surrogate_performance": {
+    "r2": 0.959, "rmse_kw": 283.4, "mape_pct": 0.39, "test_samples": 1000,
+    "max_deviation_at_optima_pct": 1.65
+  }
+}

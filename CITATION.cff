@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this code or the setpoint table, please cite the article below."
+title: "geothermal-orc-surrogate: disturbance-aware setpoints for a dual-source geothermal ORC"
+type: software
+authors:
+  - family-names: Dev
+    given-names: Ashutosh
+license: MIT
+repository-code: "https://github.com/ashutosh581/geothermal-orc-surrogate"
+preferred-citation:
+  type: article
+  title: "Surrogate-assisted optimisation of a dual-source geothermal organic Rankine cycle under CO2/NCG variability: optimal split-ratio and setpoints"
+  authors:
+    - family-names: Dev
+      given-names: Ashutosh
+    - family-names: Choudhary
+      given-names: Anu
+    - family-names: Burnell
+      given-names: John G.
+    - family-names: Rayudu
+      given-names: Ramesh Kumar
+  journal: "Energy Conversion and Management"
+  volume: 367
+  start: 121872
+  year: 2026
+  doi: "10.1016/j.enconman.2026.121872"
